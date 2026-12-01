@@ -1,0 +1,1 @@
+"""Concrete persistence adapters grouped by technology."""

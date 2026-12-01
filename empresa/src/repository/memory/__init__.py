@@ -1,0 +1,1 @@
+"""In-memory repository adapters for tests and local use."""
