@@ -19,9 +19,12 @@ def create_session_factory(
     return async_sessionmaker(engine, expire_on_commit=False)
 
 
-async def get_db_session(request: Request) -> AsyncIterator[AsyncSession]:
-    session_factory: async_sessionmaker[AsyncSession] = (
-        request.app.state.session_factory
-    )
+async def get_db_session(
+    request: Request,
+) -> AsyncIterator[AsyncSession | None]:
+    session_factory = getattr(request.app.state, "session_factory", None)
+    if session_factory is None:
+        yield None
+        return
     async with session_factory() as session:
         yield session

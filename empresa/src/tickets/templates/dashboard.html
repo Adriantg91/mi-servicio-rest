@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestión de tickets</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, sans-serif;
+        color: #172033;
+        background: #f3f5f9;
+      }
+      body {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+      }
+      header, .section-heading, .ticket-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      h1, h2, h3 { margin-top: 0; }
+      a { color: #174ea6; }
+      .panels {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1rem;
+        margin: 1.5rem 0;
+      }
+      section, article {
+        background: white;
+        border: 1px solid #dce1ea;
+        border-radius: 10px;
+        padding: 1rem;
+      }
+      form { display: grid; gap: .65rem; }
+      label { display: grid; gap: .3rem; font-weight: 600; }
+      input, textarea, select, button {
+        box-sizing: border-box;
+        width: 100%;
+        border: 1px solid #aeb8c8;
+        border-radius: 6px;
+        padding: .6rem;
+        font: inherit;
+      }
+      button {
+        width: auto;
+        border: 0;
+        background: #174ea6;
+        color: white;
+        cursor: pointer;
+      }
+      button.danger { background: #a12622; }
+      .notice { padding: .8rem 1rem; border-radius: 6px; }
+      .success { background: #e4f4e8; }
+      .error { background: #fde8e7; }
+      .ticket-list { display: grid; gap: 1rem; }
+      .ticket-meta { color: #4e5b70; }
+      .ticket-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+      @media (max-width: 600px) {
+        header, .section-heading, .ticket-heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Gestión de tickets</h1>
+        <p>Administra usuarios e incidencias.</p>
+      </div>
+      <a href="/docs">Documentación de la API</a>
+    </header>
+
+    {% if message %}
+      <p class="notice {{ message_type }}">{{ message }}</p>
+    {% endif %}
+
+    <div class="panels">
+      <section>
+        <h2>Crear usuario</h2>
+        <form method="post" action="/ui/users">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>ID de usuario
+            <input name="user_id" maxlength="100" required>
+          </label>
+          <label>Nombre
+            <input name="name" maxlength="200" required>
+          </label>
+          <label>Correo
+            <input name="email" type="email" maxlength="320" required>
+          </label>
+          <button type="submit">Guardar usuario</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Crear ticket</h2>
+        <form method="post" action="/ui/tickets">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>Título
+            <input name="title" maxlength="200" required>
+          </label>
+          <label>Descripción
+            <textarea name="description" maxlength="4000" required></textarea>
+          </label>
+          <label>ID del usuario solicitante
+            <input name="requester_id" maxlength="100" required>
+          </label>
+          <button type="submit">Crear ticket</button>
+        </form>
+      </section>
+    </div>
+
+    <section>
+      <div class="section-heading">
+        <h2>Tickets</h2>
+        <span>{{ tickets|length }} en total</span>
+      </div>
+
+      {% if tickets %}
+        <div class="ticket-list">
+          {% for ticket in tickets %}
+            <article>
+              <div class="ticket-heading">
+                <h3>{{ ticket.title }}</h3>
+                <strong>{{ ticket.status.value }}</strong>
+              </div>
+              <p>{{ ticket.description }}</p>
+              <p class="ticket-meta">
+                ID: {{ ticket.id }} · Solicitante: {{ ticket.requester_id }}
+                {% if ticket.technician_id %}
+                  · Técnico: {{ ticket.technician_id }}
+                {% endif %}
+              </p>
+              {% if ticket.response %}
+                <p><strong>Respuesta:</strong> {{ ticket.response }}</p>
+              {% endif %}
+
+              <div class="ticket-actions">
+                <form method="post"
+                      action="/ui/tickets/{{ ticket.id }}/assign">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <h4>Asignar ticket</h4>
+                  <label>ID del técnico
+                    <input name="technician_id" maxlength="100" required>
+                  </label>
+                  <label>Respuesta inicial
+                    <input name="response" maxlength="4000" required>
+                  </label>
+                  <button type="submit">Asignar</button>
+                </form>
+
+                <form method="post"
+                      action="/ui/tickets/{{ ticket.id }}/status">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <h4>Cambiar estado</h4>
+                  <label>Estado
+                    <select name="status">
+                      {% for status in statuses %}
+                        <option value="{{ status.value }}"
+                          {% if status == ticket.status %}selected{% endif %}>
+                          {{ status.value }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </label>
+                  <label>Respuesta (si aplica)
+                    <input name="response" maxlength="4000">
+                  </label>
+                  <button type="submit">Actualizar estado</button>
+                </form>
+
+                <form method="post"
+                      action="/ui/tickets/{{ ticket.id }}/delete">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <h4>Eliminar ticket</h4>
+                  <button class="danger" type="submit">Eliminar</button>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>Aún no hay tickets.</p>
+      {% endif %}
+    </section>
+  </body>
+</html>

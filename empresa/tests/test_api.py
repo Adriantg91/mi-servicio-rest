@@ -1,14 +1,20 @@
 import inspect
+import re
 from collections.abc import AsyncIterator
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy.exc import SQLAlchemyError
 
-from tickets.dependencies import get_ticket_service, get_user_service
+from config import config
+from repository.memory.ticket_repository import MemoryTicketRepository
+from repository.postgres.database import get_db_session
 from repository.postgres.ticket_repository import PostgresTicketRepository
+from tickets.dependencies import get_ticket_service, get_user_service
 from tickets.main import app
 from tickets.models import Ticket
-from repository.memory.ticket_repository import MemoryTicketRepository
 from tickets.service import TicketService, UserService
 
 
@@ -62,6 +68,90 @@ async def client(
 
 
 headers = {"Authorization": "Bearer test-token"}
+
+
+async def test_v1_health_and_request_correlation(client: AsyncClient) -> None:
+    response = await client.get("/v1/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+    assert response.headers["x-request-id"]
+
+
+async def test_ui_requires_the_configured_token(client: AsyncClient) -> None:
+    response = await client.get("/ui")
+
+    assert response.status_code == 401
+    assert response.headers["www-authenticate"].startswith("Basic")
+
+
+async def test_ui_can_create_and_list_a_ticket(client: AsyncClient) -> None:
+    auth = ("operator", "test-token")
+    dashboard = await client.get("/ui", auth=auth)
+    csrf_match = re.search(
+        r'name="csrf_token" value="([a-f0-9]{64})"',
+        dashboard.text,
+    )
+    assert csrf_match is not None
+    csrf_token = csrf_match.group(1)
+    user_response = await client.post(
+        "/ui/users",
+        data={
+            "user_id": "user-1",
+            "name": "Ada",
+            "email": "ada@example.com",
+            "csrf_token": csrf_token,
+        },
+        auth=auth,
+    )
+    ticket_response = await client.post(
+        "/ui/tickets",
+        data={
+            "title": "Printer",
+            "description": "Printer is offline",
+            "requester_id": "user-1",
+            "csrf_token": csrf_token,
+        },
+        auth=auth,
+    )
+    dashboard_response = await client.get("/ui", auth=auth)
+
+    assert user_response.status_code == 303
+    assert ticket_response.status_code == 303
+    assert dashboard_response.status_code == 200
+    assert "Printer" in dashboard_response.text
+    assert "open" in dashboard_response.text
+
+
+@pytest.mark.parametrize(
+    ("database_error", "expected_status"),
+    [(None, 200), (SQLAlchemyError("database unavailable"), 503)],
+)
+async def test_readiness_checks_postgres(
+    client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+    database_error: SQLAlchemyError | None,
+    expected_status: int,
+) -> None:
+    monkeypatch.setattr(config, "repository_provider", "postgres")
+    session = SimpleNamespace(execute=AsyncMock())
+    session.execute.side_effect = database_error
+
+    async def override_db_session() -> AsyncIterator[SimpleNamespace]:
+        yield session
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_db_session,
+        override_db_session,
+    )
+
+    response = await client.get("/status/ready")
+
+    assert response.status_code == expected_status
+    session.execute.assert_awaited_once()
+    if expected_status == 503:
+        assert response.json()["message"] == "Database unavailable"
 
 
 def test_repository_implementations_are_concrete() -> None:
@@ -243,9 +333,8 @@ async def test_unexpected_error_returns_sanitized_500(
         response = await error_client.get("/tickets", headers=headers)
 
     assert response.status_code == 500
-    assert response.json() == {
-        "code": "INTERNAL_SERVER_ERROR",
-        "message": "Internal server error",
-        "request_id": None,
-    }
+    body = response.json()
+    assert body["code"] == "INTERNAL_SERVER_ERROR"
+    assert body["message"] == "Internal server error"
+    assert body["request_id"]
     assert "password" not in response.text

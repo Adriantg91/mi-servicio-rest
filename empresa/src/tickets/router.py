@@ -1,5 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from typing import Annotated
 
+from fastapi import APIRouter, Depends, HTTPException, Response
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from config import config
+from repository.postgres.database import get_db_session
 from tickets.auth import require_bearer
 from tickets.dependencies import get_ticket_service, get_user_service
 from tickets.errors import (
@@ -30,6 +37,31 @@ router = APIRouter()
 @router.get("/health", response_model=HealthResponse)
 async def health() -> HealthResponse:
     return HealthResponse(status="ok")
+
+
+@router.get("/status/health", response_model=HealthResponse)
+async def status_health() -> HealthResponse:
+    return HealthResponse(status="healthy")
+
+
+@router.get("/status/ready", response_model=HealthResponse)
+async def status_ready(
+    session: Annotated[AsyncSession | None, Depends(get_db_session)],
+) -> HealthResponse:
+    if config.repository_provider == "postgres":
+        if session is None:
+            raise HTTPException(
+                status_code=503,
+                detail="Database unavailable",
+            )
+        try:
+            await session.execute(text("SELECT 1"))
+        except SQLAlchemyError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="Database unavailable",
+            ) from exc
+    return HealthResponse(status="ready")
 
 
 @router.get("/tickets", response_model=TicketListResponse)
@@ -122,7 +154,7 @@ async def update_ticket_status(
     except TicketConflictError as exc:
         raise HTTPException(
             status_code=409,
-            detail="Open tickets must have a response",
+            detail="Ticket cannot transition to the requested status",
         ) from exc
 
 

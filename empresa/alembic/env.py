@@ -1,5 +1,4 @@
 import asyncio
-import os
 from logging.config import fileConfig
 
 from alembic import context
@@ -7,6 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+from config import config as app_config
 from repository.postgres.orm_models import Base
 
 
@@ -18,7 +18,7 @@ target_metadata = Base.metadata
 
 
 def database_url() -> str:
-    value = os.getenv("DATABASE_URL")
+    value = app_config.database_url
     if not value:
         raise RuntimeError("DATABASE_URL is required")
     if not value.startswith("postgresql+asyncpg://"):
