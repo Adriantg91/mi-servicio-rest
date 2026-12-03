@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Explora torneos de jiu jitsu y judo, inscríbete y organiza cruces."
+    >
+    <meta name="theme-color" content="#101b2b">
+    <title>Dojo — Torneos de lucha</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="demo-notice">
+      <span class="notice-dot" aria-hidden="true"></span>
+      <span>
+        Modo prototipo: las acciones de administración todavía no requieren
+        autenticación.
+      </span>
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Dojo, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <path d="M18 2.5 32 10.3v15.4L18 33.5 4 25.7V10.3L18 2.5Z"
+              stroke="currentColor" stroke-width="2"/>
+            <path d="M11 12.5c2-2 4.3-3 7-3s5 .9 7 3M11 23.5c2 2 4.3 3 7 3s5-.9 7-3M18 10v16"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">dojo<span>.</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="#competitions">Torneos</a>
+        <a href="#account">Mi cuenta</a>
+        <a href="#organizer">Organizadores</a>
+      </nav>
+      <a class="button button-dark header-cta" href="#competitions">
+        Explorar torneos
+        <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-content">
+          <p class="eyebrow eyebrow-light">
+            <span class="eyebrow-line"></span>
+            JIU JITSU · JUDO · COMPETICIÓN
+          </p>
+          <h1>Tu próximo<br>combate <em>empieza aquí.</em></h1>
+          <p class="hero-copy">
+            Encuentra tu torneo, prepara el tatami y compite con los mejores.
+            Todo lo que necesitas para dar el siguiente paso.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-lime" href="#competitions">
+              Encontrar un torneo <span aria-hidden="true">↓</span>
+            </a>
+            <span class="hero-caption">La disciplina abre el camino.</span>
+          </div>
+          <div class="hero-proof">
+            <div class="avatar-stack" aria-hidden="true">
+              <span>A</span><span>M</span><span>J</span><span>+</span>
+            </div>
+            <p><strong>Un mismo tatami.</strong><br>Muchas historias por contar.</p>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Ilustración de un cinturón de jiu jitsu">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-sun"></div>
+          <div class="belt belt-main">
+            <span class="belt-tip"></span>
+            <span class="belt-label">DOJO · FIGHT WITH PURPOSE</span>
+            <span class="belt-knot"></span>
+          </div>
+          <div class="belt belt-shadow"></div>
+          <div class="art-caption">
+            <span class="caption-number">01</span>
+            <span>El siguiente nivel<br>te está esperando</span>
+          </div>
+          <div class="vertical-label">DISCIPLINA · RESPETO · PROGRESO</div>
+        </div>
+        <div class="hero-bottom">
+          <span>01 / TU CAMINO EN EL TATAMI</span>
+          <span>DESLIZA PARA DESCUBRIR <span aria-hidden="true">↓</span></span>
+        </div>
+      </section>
+
+      <section class="stats-strip" aria-label="Información del servicio">
+        <div class="stat-item">
+          <span class="stat-number">02</span>
+          <span class="stat-label">Disciplinas<br>para competir</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">12</span>
+          <span class="stat-label">Categorías<br>de edad</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">07</span>
+          <span class="stat-label">Divisiones<br>de peso</span>
+        </div>
+        <div class="stat-note">
+          <span class="note-mark" aria-hidden="true">✳</span>
+          <p>La competición no define quién eres.<br><strong>Revela de qué eres capaz.</strong></p>
+        </div>
+      </section>
+
+      <section class="section competitions-section" id="competitions">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> ENCUENTRA TU TATAMI</p>
+            <h2>Próximos <em>torneos.</em></h2>
+            <p class="section-description">
+              Elige tu desafío. El resto se entrena.
+            </p>
+          </div>
+          <label class="filter-label" for="discipline-filter">
+            <span>DISCIPLINA</span>
+            <select id="discipline-filter">
+              <option value="all">Todas las disciplinas</option>
+              <option value="jiu_jitsu">Jiu jitsu</option>
+              <option value="judo">Judo</option>
+            </select>
+          </label>
+        </div>
+        <div class="tournament-grid" id="tournament-grid" aria-live="polite">
+          <div class="loading-state">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Cargando torneos...</span>
+          </div>
+        </div>
+        <p class="empty-note" id="tournament-message" role="status"></p>
+      </section>
+
+      <section class="account-section" id="account">
+        <div class="account-intro">
+          <p class="eyebrow eyebrow-light">
+            <span class="eyebrow-line"></span> TU SIGUIENTE PASO
+          </p>
+          <h2>El tatami<br>te <em>espera.</em></h2>
+          <p>
+            Crea tu perfil de competidor y ten tus inscripciones a un solo
+            clic.
+          </p>
+          <div class="account-note">
+            <span aria-hidden="true">✳</span>
+            <p>
+              Esta versión de demostración no almacena ni verifica
+              contraseñas.
+            </p>
+          </div>
+          <div class="account-status" id="account-status" aria-live="polite">
+            <span class="status-indicator"></span>
+            <span>Aún no has iniciado sesión</span>
+          </div>
+        </div>
+
+        <div class="account-forms">
+          <form class="form-card" id="register-form">
+            <div class="form-heading">
+              <span class="form-index">01</span>
+              <div>
+                <h3>Crea tu perfil</h3>
+                <p>Cuéntanos quién eres dentro del tatami.</p>
+              </div>
+            </div>
+            <div class="field-grid">
+              <label class="field field-wide">
+                <span>Nombre completo</span>
+                <input name="name" autocomplete="name" required maxlength="120"
+                  placeholder="Ej. Alex García">
+              </label>
+              <label class="field field-wide">
+                <span>Correo electrónico</span>
+                <input name="email" type="email" autocomplete="email" required
+                  placeholder="alex@correo.com">
+              </label>
+              <label class="field field-wide">
+                <span>Contraseña <small>solo para la demo</small></span>
+                <input name="password" type="password" required maxlength="256"
+                  autocomplete="new-password" placeholder="••••••••">
+              </label>
+              <label class="field">
+                <span>Disciplina</span>
+                <select name="discipline" required>
+                  <option value="jiu_jitsu">Jiu jitsu</option>
+                  <option value="judo">Judo</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Perfil</span>
+                <select name="role" required>
+                  <option value="luchador">Luchador</option>
+                  <option value="arbitro">Árbitro</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Cinturón</span>
+                <select name="belt" required>
+                  <option value="blanco">Blanco</option>
+                  <option value="azul">Azul</option>
+                  <option value="morado">Morado</option>
+                  <option value="marron">Marrón</option>
+                  <option value="negro">Negro</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Fecha de nacimiento</span>
+                <input name="birth_date" type="date" required>
+              </label>
+              <label class="field">
+                <span>Peso (kg)</span>
+                <input name="weight_kg" type="number" min="1" max="300"
+                  step="0.1" required placeholder="72.5">
+              </label>
+            </div>
+            <button class="button button-dark form-submit" type="submit">
+              Crear perfil <span aria-hidden="true">→</span>
+            </button>
+            <p class="form-feedback" id="register-feedback" aria-live="polite"></p>
+          </form>
+
+          <form class="login-card" id="login-form">
+            <div class="login-card-top">
+              <span class="login-icon" aria-hidden="true">↗</span>
+              <span class="micro-label">YA TIENES PERFIL</span>
+            </div>
+            <h3>Qué bueno<br>verte de nuevo.</h3>
+            <label class="field">
+              <span>Correo electrónico</span>
+              <input name="email" type="email" autocomplete="email" required
+                placeholder="alex@correo.com">
+            </label>
+            <label class="field">
+              <span>Contraseña <small>no se comprueba en esta demo</small></span>
+              <input name="password" type="password" required
+                autocomplete="current-password" placeholder="••••••••">
+            </label>
+            <button class="button button-outline form-submit" type="submit">
+              Iniciar sesión <span aria-hidden="true">→</span>
+            </button>
+            <p class="form-feedback" id="login-feedback" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+
+      <section class="section organizer-section" id="organizer">
+        <div class="section-heading organizer-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> PARA ORGANIZADORES</p>
+            <h2>Haz que suceda <em>en el tatami.</em></h2>
+            <p class="section-description">
+              Crea el evento y prepara los cruces de tu competición.
+            </p>
+          </div>
+          <span class="demo-pill">HERRAMIENTAS DE DEMO</span>
+        </div>
+        <div class="admin-warning">
+          <span class="warning-icon" aria-hidden="true">!</span>
+          <p>
+            <strong>Solo para entornos de prueba.</strong>
+            Estas acciones todavía no tienen control de acceso. No publiques
+            esta API en internet sin implementar autenticación y permisos.
+          </p>
+        </div>
+        <div class="organizer-grid">
+          <form class="form-card organizer-card" id="tournament-form">
+            <div class="form-heading">
+              <span class="form-index">01</span>
+              <div>
+                <h3>Crear torneo</h3>
+                <p>Define las categorías y la fecha.</p>
+              </div>
+            </div>
+            <div class="field-grid">
+              <label class="field field-wide">
+                <span>Nombre del torneo</span>
+                <input name="name" required maxlength="160"
+                  placeholder="Open de primavera">
+              </label>
+              <label class="field">
+                <span>Disciplina</span>
+                <select name="discipline">
+                  <option value="jiu_jitsu">Jiu jitsu</option>
+                  <option value="judo">Judo</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Moneda</span>
+                <select name="currency">
+                  <option value="EUR">EUR</option>
+                  <option value="USD">USD</option>
+                  <option value="MXN">MXN</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Fecha del torneo</span>
+                <input name="start_date" type="date" required>
+              </label>
+              <label class="field">
+                <span>Cierre de inscripción</span>
+                <input name="registration_deadline" type="date" required>
+              </label>
+              <label class="field">
+                <span>Precio</span>
+                <input name="price" type="number" min="0" step="0.01"
+                  required placeholder="35.00">
+              </label>
+              <label class="field">
+                <span>Categoría de edad</span>
+                <select name="age_category">
+                  <option value="junior">Junior · 14–17</option>
+                  <option value="senior">Senior · 18–29</option>
+                  <option value="master">Master · 30–35</option>
+                  <option value="master1">Master 1 · 36–40</option>
+                  <option value="master2">Master 2 · 41–45</option>
+                  <option value="master3">Master 3 · 46–50</option>
+                  <option value="master4">Master 4 · 51–55</option>
+                  <option value="master5">Master 5 · 56–60</option>
+                  <option value="master6">Master 6 · 61–65</option>
+                  <option value="master7">Master 7 · 66–70</option>
+                  <option value="master8">Master 8 · 71–75</option>
+                  <option value="master9">Master 9 · 76–80</option>
+                </select>
+              </label>
+              <label class="field field-wide">
+                <span>Categoría de peso</span>
+                <select name="weight_category">
+                  <option value="66_71">66–71 kg</option>
+                  <option value="72_77">72–77 kg</option>
+                  <option value="77_82">77–82 kg</option>
+                  <option value="83_86">83–86 kg</option>
+                  <option value="87_92">87–92 kg</option>
+                  <option value="92_96">92–96 kg</option>
+                  <option value="over_100">Más de 100 kg</option>
+                </select>
+              </label>
+            </div>
+            <button class="button button-dark form-submit" type="submit">
+              Publicar torneo <span aria-hidden="true">→</span>
+            </button>
+            <p class="form-feedback" id="tournament-feedback" aria-live="polite"></p>
+          </form>
+
+          <div class="admin-tools">
+            <form class="tool-card" id="pairings-form">
+              <div class="tool-heading">
+                <span class="tool-symbol" aria-hidden="true">✳</span>
+                <div>
+                  <h3>Generar cruces</h3>
+                  <p>Agrupa competidores por disciplina, edad y peso.</p>
+                </div>
+              </div>
+              <label class="field">
+                <span>ID del torneo</span>
+                <input name="tournament_id" required placeholder="Pega el ID del torneo">
+              </label>
+              <button class="button button-lime form-submit" type="submit">
+                Generar cruces <span aria-hidden="true">→</span>
+              </button>
+              <div class="match-results" id="match-results" hidden></div>
+              <p class="form-feedback" id="pairings-feedback" aria-live="polite"></p>
+            </form>
+
+            <form class="tool-card" id="referee-form">
+              <div class="tool-heading">
+                <span class="tool-symbol" aria-hidden="true">◈</span>
+                <div>
+                  <h3>Asignar árbitro</h3>
+                  <p>Vincula un árbitro con un torneo.</p>
+                </div>
+              </div>
+              <label class="field">
+                <span>ID del torneo</span>
+                <input name="tournament_id" required placeholder="ID del torneo">
+              </label>
+              <label class="field">
+                <span>ID del árbitro</span>
+                <input name="referee_id" required placeholder="ID del usuario árbitro">
+              </label>
+              <button class="button button-outline form-submit" type="submit">
+                Asignar árbitro <span aria-hidden="true">→</span>
+              </button>
+              <p class="form-feedback" id="referee-feedback" aria-live="polite"></p>
+            </form>
+
+            <form class="tool-card" id="match-referee-form">
+              <div class="tool-heading">
+                <span class="tool-symbol" aria-hidden="true">⌁</span>
+                <div>
+                  <h3>Árbitro de combate</h3>
+                  <p>Asigna un árbitro a un cruce ya creado.</p>
+                </div>
+              </div>
+              <label class="field">
+                <span>ID del combate</span>
+                <input name="match_id" required placeholder="ID del combate">
+              </label>
+              <label class="field">
+                <span>ID del árbitro</span>
+                <input name="referee_id" required placeholder="ID del usuario árbitro">
+              </label>
+              <button class="button button-outline form-submit" type="submit">
+                Asignar al combate <span aria-hidden="true">→</span>
+              </button>
+              <p class="form-feedback" id="match-referee-feedback" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing-banner">
+        <span class="closing-star" aria-hidden="true">✳</span>
+        <p>RESPETA EL PROCESO. CONFÍA EN TU ENTRENAMIENTO.</p>
+        <a href="#competitions">Nos vemos en el tatami <span aria-hidden="true">↑</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="#" aria-label="Dojo, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <path d="M18 2.5 32 10.3v15.4L18 33.5 4 25.7V10.3L18 2.5Z"
+              stroke="currentColor" stroke-width="2"/>
+            <path d="M11 12.5c2-2 4.3-3 7-3s5 .9 7 3M11 23.5c2 2 4.3 3 7 3s5-.9 7-3M18 10v16"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">dojo<span>.</span></span>
+      </a>
+      <p>Construido con respeto por el camino.</p>
+      <a class="footer-top" href="#">VOLVER ARRIBA ↑</a>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
